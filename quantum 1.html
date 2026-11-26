@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Квантові обчислення — як працюють квантові алгоритми й чому вони змінять IT</title>
+<style>
+:root{--bg:#070a1c;--surface:#0f1432;--text:#e8ecff;--muted:#9ba4cc;--accent:#22d3ee;--accent2:#a78bfa;--soft:#18204a;--border:#262f63;--ok:#34d399;--shadow:0 12px 34px rgba(0,0,0,.5);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3f5ff;--surface:#fff;--text:#14183a;--muted:#59608a;--accent:#0891b2;--accent2:#7c3aed;--soft:#e8ebff;--border:#d8ddf5;--ok:#059669;--shadow:0 12px 34px rgba(30,40,110,.14)}}
+:root[data-theme="light"]{--bg:#f3f5ff;--surface:#fff;--text:#14183a;--muted:#59608a;--accent:#0891b2;--accent2:#7c3aed;--soft:#e8ebff;--border:#d8ddf5;--ok:#059669;--shadow:0 12px 34px rgba(30,40,110,.14)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+nav{max-width:1040px;margin:auto;padding:12px 20px;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.logo{font-weight:800;margin-right:auto;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav a{color:var(--muted);text-decoration:none;font-size:15px;padding:7px 13px;border-radius:999px;transition:.2s}
+nav a:hover{color:var(--text);background:var(--soft)}
+nav a.on{background:var(--accent2);color:#fff}
+main{max-width:1040px;margin:auto;padding:0 20px;min-height:70vh}
+.view{display:none;padding:34px 0 20px}
+.view.show{display:block;animation:enter .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes enter{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.curtain{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 40%,#4c2fb0,#070a1c 75%);transform:translateY(100%);transition:transform .38s cubic-bezier(.7,0,.3,1);pointer-events:none;display:grid;place-items:center;font-size:60px}
+.curtain.on{transform:none;pointer-events:all}
+.curtain.out{transform:translateY(-100%)}
+.curtain span{animation:spin 2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;padding:30px 0}
+.hero h1{font-size:clamp(30px,5.2vw,48px);line-height:1.12;margin:0 0 14px}
+.hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:19px;margin:0 0 24px}
+.btn{display:inline-block;border:0;cursor:pointer;font-weight:600;font-size:16px;font-family:inherit;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;padding:13px 24px;border-radius:12px;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(120,100,250,.4)}
+.btn.sm{padding:8px 16px;font-size:14px}
+.stage{background:radial-gradient(circle at 50% 40%,#25215f,#070a1c 72%);border-radius:24px;border:1px solid var(--border);padding:10px}
+.stage svg{width:100%;height:auto;display:block}
+.ob{fill:none;stroke:rgba(167,139,250,.45);stroke-width:1.5}
+.o1,.o2,.o3{transform-origin:200px 130px;animation:spin linear infinite}
+.o1{animation-duration:6s}.o2{animation-duration:9s;animation-direction:reverse}.o3{animation-duration:13s}
+.core{fill:#22d3ee;animation:gl 2.5s ease-in-out infinite}
+@keyframes gl{50%{filter:drop-shadow(0 0 14px #22d3ee)}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:26px 0}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;text-align:center}
+.stat b{display:block;font-size:34px;color:var(--accent)}
+.stat small{color:var(--muted)}
+h2{font-size:30px;margin:34px 0 6px}
+h3.sub{margin:30px 0 12px;font-size:22px}
+.lead{color:var(--muted);margin:0 0 20px;max-width:720px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:transform .25s,box-shadow .25s,border-color .25s}
+.card:hover,.card:focus-visible{transform:translateY(-6px);box-shadow:var(--shadow);border-color:var(--accent);outline:0}
+.card .ic{font-size:34px;display:block;margin-bottom:8px;transition:transform .3s}
+.card:hover .ic{transform:scale(1.2) rotate(-8deg)}
+.card h3{margin:0 0 6px;font-size:19px}
+.card p{margin:0;color:var(--muted);font-size:15.5px}
+.card em{display:block;margin-top:12px;color:var(--accent);font-style:normal;font-weight:600;font-size:14px}
+.info{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px}
+.info h3{margin:0 0 6px;font-size:18px}.info p{margin:0;color:var(--muted);font-size:15.5px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .6s,transform .6s}
+.reveal.in{opacity:1;transform:none}
+.tl{border-left:3px solid var(--border);margin:0 0 10px 8px;padding-left:22px}
+.tl div{position:relative;margin-bottom:18px}
+.tl div::before{content:"";position:absolute;left:-32px;top:6px;width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.tl b{color:var(--accent);margin-right:8px}.tl span{color:var(--muted)}
+details{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--accent);font-size:22px;line-height:1;transition:transform .25s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:10px 0 0;color:var(--muted);animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(-6px)}}
+.lab{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px;margin-bottom:22px}
+.lab h3{margin:0 0 4px;font-size:21px}.lab>p{color:var(--muted);margin:0 0 14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--border);background:var(--soft);color:var(--text);padding:8px 16px;border-radius:999px;cursor:pointer;font:inherit;font-size:15px;transition:.2s}
+.chip:hover{border-color:var(--accent)}
+.chip.on{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+.bars{display:grid;gap:8px;margin:12px 0}
+.bar{display:grid;grid-template-columns:42px 1fr 56px;gap:10px;align-items:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.bar i{display:block;height:16px;border-radius:8px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width .4s}
+.bar div{background:var(--soft);border-radius:8px;overflow:hidden}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:var(--muted);margin:6px 0}
+.ctl label{display:block;color:var(--muted);font-size:15px;margin:10px 0 4px}
+.ctl input{width:100%;accent-color:var(--accent2)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:14px}
+.res div{background:var(--soft);border-radius:12px;padding:12px 14px}
+.res b{display:block;font-size:22px;color:var(--accent)}.res small{color:var(--muted)}
+pre{background:#050716;color:#cfe3ff;border:1px solid var(--border);border-radius:14px;padding:18px;overflow-x:auto;font:14.5px/1.6 ui-monospace,Menlo,Consolas,monospace;margin:0 0 12px}
+.cm{color:#7f8fc0}.kw{color:#c4b5fd}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(3,5,20,.68);backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.modal.open{opacity:1;visibility:visible}
+.mb{background:var(--surface);border:1px solid var(--border);border-radius:20px;max-width:540px;width:100%;max-height:85vh;overflow:auto;padding:28px;position:relative;transform:scale(.88) translateY(24px);transition:transform .35s cubic-bezier(.2,1.2,.3,1)}
+.modal.open .mb{transform:none}
+.mb h3{margin:0 0 10px;font-size:24px}.mb .big{font-size:46px}.mb p{color:var(--muted);margin:0 0 14px}
+.x{position:absolute;top:12px;right:14px;border:0;background:var(--soft);color:var(--text);width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;transition:transform .25s}
+.x:hover{transform:rotate(90deg)}
+.fact{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px}
+footer{max-width:1040px;margin:30px auto 0;padding:26px 20px;border-top:1px solid var(--border);color:var(--muted);font-size:14px;text-align:center}
+.srch{width:100%;padding:12px 14px;font:inherit;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);margin-bottom:16px}.opts{display:grid;gap:8px;margin:12px 0}.opt{text-align:left;border:1px solid var(--border);background:var(--soft);color:var(--text);padding:12px 16px;border-radius:12px;font:inherit;cursor:pointer;transition:.2s}.opt:hover:not(:disabled){border-color:var(--accent)}.opt.ok{background:rgba(52,211,153,.2);border-color:var(--ok)}.opt.bad{background:rgba(248,113,113,.2);border-color:#f87171}#qe{margin-top:12px;color:var(--muted)}#qe:empty{display:none}@media (max-width:760px){.hero{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header><nav id="nav"></nav></header>
+<main id="main"></main>
+<footer>Навчальний проєкт · Квантові обчислення · 2026</footer>
+<div class="curtain" id="curtain"><span id="cIcon">⚛️</span></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mb"><button class="x" id="mClose" aria-label="Закрити">✕</button><div class="big" id="mIcon"></div><h3 id="mTitle"></h3><p id="mText"></p><div class="fact" id="mFact"></div></div></div>
+
+<script>
+const S={
+basics:{ic:'⚛️',name:'Основи',lead:'Квантові обчислення використовують закони квантової механіки, щоб обробляти інформацію інакше, ніж звичайні комп’ютери. Почнімо з ключових ідей.',items:[
+['🔢','Біт і кубіт','Звичайний біт має значення 0 або 1. Кубіт описується парою чисел-амплітуд (α, β): стан α|0⟩ + β|1⟩, де |α|² + |β|² = 1.','Кубіт — це не «і нуль, і одиниця» в буквальному сенсі, а вектор амплітуд, з якого випливають імовірності результатів.'],
+['🌊','Суперпозиція','Кубіт може перебувати в комбінації станів |0⟩ і |1⟩. Вентиль Адамара перетворює |0⟩ на рівну суміш обох станів.','Під час вимірювання з імовірністю |α|² отримаємо 0, а з імовірністю |β|² отримаємо 1.'],
+['📏','Вимірювання','Вимірювання змушує кубіт «обрати» 0 або 1, і суперпозиція зникає. Результат випадковий, тому алгоритм повторюють багато разів.','Тому квантові програми запускають «шотами» (багато повторів) і дивляться на розподіл результатів.'],
+['🔗','Заплутаність','Два кубіти можуть утворити спільний стан, наприклад (|00⟩ + |11⟩)/√2. Результати їхніх вимірювань узгоджені, хоча кожен окремо випадковий.','Заплутаність не передає повідомлень швидше за світло: для порівняння результатів потрібен звичайний канал зв’язку.'],
+['🎚️','Інтерференція','Амплітуди можуть підсилювати або гасити одна одну, як хвилі. Квантові алгоритми підбирають операції так, щоб неправильні відповіді гасилися, а правильна підсилювалась.','Саме інтерференція, а не просто «паралелізм», є секретом квантових алгоритмів.'],
+['📈','Експоненційний простір','Стан n кубітів описують 2ⁿ амплітуд. Кожен додатковий кубіт подвоює кількість амплітуд.','Для 50 кубітів це понад 10¹⁵ амплітуд: зберігати їх у класичній пам’яті потрібно приблизно 18 петабайт.'],
+['🚫','Заборона клонування','Теорема стверджує, що невідомий квантовий стан неможливо точно скопіювати.','Це відрізняє кубіти від бітів, які копіюються довільно, і лежить в основі ідей квантового зв’язку.'],['➕','Вентиль CNOT','Двокубітний вентиль: якщо керуючий кубіт дорівнює 1, він інвертує цільовий кубіт, а якщо 0, нічого не змінює. Разом із вентилем Адамара він створює заплутані стани.','Набір вентилів H, T і CNOT є універсальним: з них можна наблизити будь-яку квантову операцію.'],['🌐','Сфера Блоха','Стан одного кубіта зображають як точку на сфері: полюси відповідають станам |0⟩ та |1⟩, а квантові вентилі є поворотами цієї сфери.','Сферу названо на честь фізика Фелікса Блоха; для кількох кубітів така проста картинка вже неможлива.'],['📡','Квантова телепортація','Протокол переносить невідомий стан кубіта на інший кубіт за допомогою заплутаної пари та двох класичних бітів.','Переноситься стан, а не матерія чи енергія, і швидше за світло такий протокол не працює.']]},
+algorithms:{ic:'🧮',name:'Алгоритми',lead:'Квантові алгоритми не прискорюють усе поспіль. Вони дають перевагу в окремих класах задач. Ось найважливіші.',items:[
+['🧪','Дойча — Йожі (1992)','Один із перших алгоритмів, що показав квантову перевагу: визначає, чи функція стала, чи збалансована, за один виклик замість багатьох.','Практичної користі він не має, але довів, що квантова перевага можлива в принципі.'],
+['🔎','Алгоритм Гровера (1996)','Шукає елемент у невпорядкованій множині з N елементів приблизно за √N кроків замість N. Це квадратичне прискорення.','Через це для симетричного шифрування радять довші ключі, наприклад AES-256.'],
+['🔓','Алгоритм Шора (1994)','Розкладає велике число на прості множники за поліноміальний час. Для цього знаходить період функції за допомогою квантового перетворення Фур’є.','Саме він загрожує RSA та шифруванню на еліптичних кривих.'],
+['🧬','Квантова симуляція','Ідея Фейнмана: моделювати квантові системи (молекули, матеріали) на квантовому комп’ютері, бо класично це надто складно.','Потенційні застосування: хімія, нові ліки, акумулятори та матеріали.'],
+['🔁','Гібридні алгоритми (VQE, QAOA)','Квантовий процесор готує стан із параметрами, а звичайний комп’ютер підбирає ці параметри. Такі схеми придатні для сучасних шумних пристроїв.','Практична перевага цих методів над класичними поки що не доведена.'],['🌀','Квантове перетворення Фур’є','Квантовий аналог дискретного перетворення Фур’є. Для n кубітів він потребує близько n² вентилів, тоді як класичному швидкому перетворенню потрібно порядку n·2ⁿ операцій над вектором із 2ⁿ елементів.','Це ключовий крок в алгоритмі Шора, але результат важко зчитати повністю, тому його застосовують обережно.'],['🎯','Оцінювання фази','Алгоритм визначає фазу (власне значення) унітарного оператора з високою точністю. Він лежить в основі багатьох інших алгоритмів.','Використовується, зокрема, у квантовій хімії та в алгоритмі Шора.'],['📐','Алгоритм HHL (2009)','Розв’язує системи лінійних рівнянь Ax = b і за певних умов може давати експоненційне прискорення.','Умови суворі, а на виході отримують квантовий стан, а не весь вектор розв’язку, тому практична користь обмежена.'],['🚶','Квантові блукання','Квантовий аналог випадкових блукань по графах. Служить основою для алгоритмів пошуку та обробки графів.','Таких блукань достатньо для побудови універсальної моделі квантових обчислень.'],['🔥','Квантовий відпал','Метод оптимізації, що шукає стан з мінімальною енергією. Його реалізують пристрої компанії D-Wave.','Це інша модель обчислень, ніж універсальні вентильні квантові комп’ютери.'],['📊','Клас складності BQP','До нього належать задачі, які квантовий комп’ютер розв’язує за поліноміальний час із малою ймовірністю помилки.','Імовірно, NP-повні задачі до BQP не належать, тому квантовий комп’ютер не розв’яже їх миттєво.']]},
+hardware:{ic:'🧊',name:'Залізо та стан справ',lead:'Побудувати стабільний квантовий комп’ютер важко: кубіти дуже чутливі до зовнішніх впливів.',items:[
+['❄️','Надпровідні кубіти','Використовують IBM та Google. Мікросхеми охолоджують до температур близько десятків мілікельвінів, холодніше за космічний простір.','Операції дуже швидкі, але потрібні складні кріостати.'],
+['⚡','Іонні пастки','Заряджені атоми утримують електромагнітними полями й керують ними лазерами.','Мають високу точність операцій, але працюють повільніше.'],
+['💡','Фотонні системи та нейтральні атоми','Інші платформи: кубіти кодують у фотонах або в нейтральних атомах, які утримують лазерним «пінцетом».','Ринок поки що не обрав переможця серед технологій.'],
+['📉','Декогеренція та помилки','Кубіти швидко втрачають квантовий стан через взаємодію з довкіллям. Тому помилки трапляються часто.','Сучасні пристрої називають NISQ: шумні квантові пристрої проміжного масштабу (термін Джона Прескілла).'],
+['🛠️','Квантова корекція помилок','Один надійний логічний кубіт кодують у багатьох фізичних кубітах і постійно перевіряють на помилки.','Це головна перешкода на шляху до великих корисних машин.'],
+['🏁','Квантова перевага','2019 року Google заявила про завдання, яке її процесор виконав значно швидше за класичні суперкомп’ютери, але задача не мала практичної користі.','IBM заперечувала, що класичний комп’ютер упорався б значно швидше, тож дискусія триває.'],['🧵','Топологічні кубіти','Теоретична ідея кубітів, стійких до помилок завдяки топологічним властивостям матерії.','Ця технологія залишається предметом досліджень і наукових дискусій.'],['🎛️','Керувальна електроніка','Кожним кубітом треба керувати мікрохвильовими чи лазерними імпульсами, а це потребує багато ліній і складної електроніки.','Масштабування до мільйонів кубітів потребує компактних рішень для керування.'],['🎯','Точність вентилів','Точність двокубітних вентилів на кращих платформах становить порядку 99,5–99,9%.','Для корекції помилок точність має бути вищою за певний поріг.'],['🏢','Хто будує квантові комп’ютери','Над ними працюють IBM, Google, Quantinuum, IonQ, Rigetti, D-Wave та інші компанії, а також університети й державні лабораторії.','Перелік гравців і досягнення швидко змінюються, тому актуальні дані варто шукати в офіційних джерелах.']]},
+impact:{ic:'🌍',name:'Вплив на IT',lead:'Квантові обчислення вже змінюють плани розробників, зокрема в безпеці. Деякі очікування, однак, перебільшені.',items:[
+['🔓','Загроза для RSA та ECC','Достатньо великий квантовий комп’ютер з алгоритмом Шора зламає поширені системи відкритих ключів.','Оцінки кубітів для зламу RSA-2048 сягають порядку мільйона й більше шумних фізичних кубітів, значно більше за наявні процесори.'],
+['🛡️','Постквантова криптографія','Це алгоритми, стійкі до квантових атак, які працюють на звичайних комп’ютерах. 2024 року NIST опублікував перші стандарти: FIPS 203, 204 та 205.','Вони відомі як ML-KEM, ML-DSA та SLH-DSA.'],
+['📥','«Збери зараз, розшифруй потім»','Зловмисники можуть зберігати перехоплений зашифрований трафік, щоб розшифрувати його, коли з’являться квантові комп’ютери.','Тому дані з довгим терміном секретності потрібно захищати вже сьогодні.'],
+['🧪','Хімія й матеріали','Моделювання молекул є природною задачею для квантових комп’ютерів.','Це одне з найперспективніших застосувань, але воно ще потребує більших машин.'],
+['📦','Оптимізація та логістика','Дослідники вивчають квантові методи для маршрутів, розкладів і портфелів.','Перевага над найкращими класичними методами поки не доведена.'],
+['🤖','Квантове машинне навчання','Ідея полягає в тому, щоб прискорити частини алгоритмів навчання за допомогою квантових обчислень.','Поки що це переважно дослідження, а не готові продукти.'],['🔐','Квантовий розподіл ключів','Протокол BB84 (1984) передає ключ квантовими станами. Підслуховування порушує ці стани, і учасники це помічають.','Це окремий підхід від постквантової криптографії: перший використовує фізику, а друга математику.'],['💰','Фінанси','Банки досліджують квантові методи для оцінки ризиків, оптимізації портфелів і ціноутворення.','Перевагу над класичними методами в цих задачах ще не доведено.'],['🔋','Енергетика та каталізатори','Моделювання складних молекул може допомогти знайти кращі каталізатори й матеріали для акумуляторів.','Типовий приклад: активний центр ферменту нітрогенази (FeMoco), який дуже важко змоделювати класично.'],['👩‍💻','Нові професії','З’явилися ролі квантового розробника, дослідника алгоритмів, інженера з корекції помилок і фахівця з міграції на постквантову криптографію.','Базою служать лінійна алгебра, ймовірність і програмування, наприклад на Python.'],['🔁','Криптоагільність','Це здатність системи швидко замінити алгоритми шифрування без переписування всього продукту.','Організаціям радять скласти перелік усіх місць використання криптографії, щоб готувати міграцію.']]},
+people:{ic:'👩‍🔬',name:'Люди',lead:'Ідеї квантових обчислень належать фізикам, математикам та інформатикам. Ось ключові імена.',items:[['🧠','Річард Фейнман','Американський фізик, лауреат Нобелівської премії. 1981 року виступив з ідеєю, що моделювати квантову природу потрібно квантовим комп’ютером.','Його доповідь вважають початком сучасних квантових обчислень.'],['📜','Девід Дойч','Британський фізик, який 1985 року описав універсальний квантовий комп’ютер, а пізніше разом із Річардом Йожею створив перший алгоритм із квантовою перевагою.','Алгоритм Дойча — Йожі з’явився 1992 року.'],['🔑','Пітер Шор','Американський математик, автор алгоритму факторизації 1994 року, який показав практичну значущість квантових комп’ютерів.','Саме після цієї роботи інтерес до квантових обчислень різко зріс.'],['🔎','Лов Гровер','Інформатик, який 1996 року запропонував алгоритм квантового пошуку в невпорядкованій базі.','Алгоритм Гровера є одним із двох найвідоміших квантових алгоритмів поряд із алгоритмом Шора.'],['🛰️','Беннет і Брассар','Чарлз Беннет і Жиль Брассар 1984 року запропонували протокол BB84 квантового розподілу ключів.','Це один із перших практичних протоколів квантової криптографії.'],['🗣️','Джон Прескілл','Фізик з Каліфорнійського технологічного інституту, який запровадив 2018 року термін NISQ для сучасних шумних квантових пристроїв.','Він також увів термін «квантова верховенство» (quantum supremacy).']]},
+learn:{ic:'📚',name:'Як вивчати',lead:'Щоб зануритися в тему, потрібні кілька інструментів і трохи математики.',items:[['📐','Потрібна математика','Основа: лінійна алгебра (вектори, матриці), комплексні числа та елементи теорії ймовірностей.','Мова квантових станів і вентилів, по суті, є лінійною алгеброю.'],['📖','Книги','Класичний підручник: «Quantum Computation and Quantum Information» Майкла Нільсена та Айзека Чуанга. Для популярного вступу є книги Скотта Ааронсона.','Підручник Нільсена й Чуанга часто називають «біблією» квантових обчислень.'],['💻','Практика','Бібліотеки Qiskit і Cirq дозволяють створювати схеми й запускати їх на симуляторі безкоштовно.','Починайте з простих схем: суперпозиція, стан Белла, алгоритм Дойча — Йожі.'],['🎓','Курси й спільноти','Багато університетів і виробників пропонують відкриті курси, а також є спільноти розробників квантових програм.','Актуальні курси краще шукати на офіційних сайтах виробників і університетів.']]}
+};
+const keys=Object.keys(S),$=id=>document.getElementById(id);
+const nav=$('nav'),main=$('main'),curtain=$('curtain');
+const ICON={lab:'🧪',code:'💻',gloss:'📖',quiz:'❓',...Object.fromEntries(keys.map(k=>[k,S[k].ic]))};
+nav.innerHTML='<span class="logo">⚛️ Quantum</span><a href="#home" data-v="home">Головна</a>'+keys.map(k=>`<a href="#${k}" data-v="${k}">${S[k].name}</a>`).join('')+'<a href="#lab" data-v="lab">Лабораторія</a><a href="#code" data-v="code">Код</a><a href="#gloss" data-v="gloss">Словник</a><a href="#quiz" data-v="quiz">Тест</a>';
+
+const svg=`<svg viewBox="0 0 400 260" aria-hidden="true"><ellipse class="ob" cx="200" cy="130" rx="150" ry="52"/><ellipse class="ob" cx="200" cy="130" rx="150" ry="52" transform="rotate(60 200 130)"/><ellipse class="ob" cx="200" cy="130" rx="150" ry="52" transform="rotate(-60 200 130)"/>
+<g class="o1"><circle cx="350" cy="130" r="7" fill="#a78bfa"/></g><g class="o2"><circle cx="50" cy="130" r="7" fill="#22d3ee"/></g><g class="o3"><circle cx="200" cy="40" r="6" fill="#f472b6"/></g><circle class="core" cx="200" cy="130" r="16"/></svg>`;
+function card(i,k,j){return `<button class="card reveal" data-k="${k}" data-j="${j}"><span class="ic">${i[0]}</span><h3>${i[1]}</h3><p>${i[2].slice(0,72)}…</p><em>Докладніше →</em></button>`}
+const TL=[['1981','Річард Фейнман пропонує моделювати квантові системи на квантовому комп’ютері.'],['1985','Девід Дойч описує універсальний квантовий комп’ютер.'],['1992','Дойч і Йожа публікують перший алгоритм із доведеною квантовою перевагою.'],['1994','Пітер Шор створює алгоритм факторизації, що загрожує RSA.'],['1996','Лов Гровер пропонує алгоритм квантового пошуку.'],['2016','IBM відкриває хмарний доступ до квантового процесора для всіх охочих.'],['2019','Google заявляє про «квантову перевагу»; IBM оскаржує оцінку.'],['2023','IBM презентує процесор Condor із 1121 кубітом.'],['2024','NIST публікує перші стандарти постквантової криптографії.']];
+const MY=[['Квантовий комп’ютер замінить звичайний','Ні. Для більшості повсякденних завдань (браузер, ігри, текст) він не буде швидшим. Це спеціалізований прискорювач для окремих класів задач.'],['Він перебирає всі варіанти одночасно','Це спрощення. Алгоритм має організувати інтерференцію так, щоб правильна відповідь підсилилася, а неправильні погасли.'],['Заплутаність передає інформацію швидше за світло','Ні. Результати вимірювання випадкові, а щоб побачити кореляцію, потрібно порівняти їх звичайним каналом зв’язку.'],['Квантові комп’ютери вже зламують шифрування','Ні. Сучасних машин для цього замало, але перехід на постквантові стандарти вже розпочато.']];
+let html=`<section class="view" data-view="home"><div class="hero"><div><h1>Квантові обчислення: <span>як працюють алгоритми</span> і чому вони змінять IT</h1><p>Кубіти, суперпозиція, алгоритм Шора та постквантова криптографія. Дізнайтеся основи й випробуйте квантовий симулятор прямо в браузері.</p><a class="btn" href="#basics">Розпочати</a></div><div class="stage">${svg}</div></div>
+<div class="stats"><div class="stat reveal"><b data-n="1981">0</b><small>рік ідеї квантового комп’ютера (Фейнман)</small></div><div class="stat reveal"><b data-n="1994">0</b><small>рік алгоритму Шора</small></div><div class="stat reveal"><b data-n="2024">0</b><small>рік перших стандартів NIST для постквантової криптографії</small></div></div>
+<h2>Історія ідеї</h2><p class="lead">Від теоретичної гіпотези до сучасних процесорів.</p><div class="tl reveal">${TL.map(t=>`<div><b>${t[0]}</b><span>${t[1]}</span></div>`).join('')}</div>
+<h2>Оберіть розділ</h2><div class="cards">`+keys.map(k=>`<a class="card reveal" href="#${k}" style="text-decoration:none"><span class="ic">${S[k].ic}</span><h3>${S[k].name}</h3><p>${S[k].lead.slice(0,105)}…</p><em>Перейти →</em></a>`).join('')+`<a class="card reveal" href="#lab" style="text-decoration:none"><span class="ic">🧪</span><h3>Лабораторія</h3><p>Квантовий симулятор кубіта, заплутані стани та калькулятор Гровера.</p><em>Перейти →</em></a><a class="card reveal" href="#code" style="text-decoration:none"><span class="ic">💻</span><h3>Код</h3><p>Як виглядає програма для квантового комп’ютера на Qiskit.</p><em>Перейти →</em></a><a class='card reveal' href='#gloss' style='text-decoration:none'><span class='ic'>📖</span><h3>Словник</h3><p>Понад 20 ключових термінів із коротким поясненням і пошуком.</p><em>Перейти →</em></a><a class='card reveal' href='#quiz' style='text-decoration:none'><span class='ic'>❓</span><h3>Тест</h3><p>Вісім запитань, щоб перевірити, що ви засвоїли.</p><em>Перейти →</em></a></div></section>`;
+keys.forEach(k=>{html+=`<section class="view" data-view="${k}"><h2>${S[k].ic} ${S[k].name}</h2><p class="lead">${S[k].lead}</p><div class="cards">${S[k].items.map((it,j)=>card(it,k,j)).join('')}</div>`+(k==='impact'?`<h3 class="sub">Поширені міфи</h3>${MY.map(m=>`<details><summary>${m[0]}</summary><p>${m[1]}</p></details>`).join('')}`:'')+`</section>`});
+html+=`<section class="view" data-view="lab"><h2>🧪 Лабораторія</h2><p class="lead">Три інструменти, що показують ключові ідеї на практиці.</p>
+<div class="lab"><h3>1. Симулятор одного кубіта</h3><p>Починаємо зі стану |0⟩. Застосовуйте вентилі й дивіться, як змінюються імовірності. Спробуйте H, H (інтерференція повертає |0⟩) або H, Z, H (отримаєте |1⟩).</p>
+<div class="chips"><button class="chip" data-g="H">H (Адамар)</button><button class="chip" data-g="X">X (NOT)</button><button class="chip" data-g="Z">Z (фаза)</button><button class="chip" data-g="S">S (фаза i)</button><button class="chip" data-g="R">↺ Скинути</button></div>
+<div class="mono" id="circ"></div><div class="bars"><div class="bar"><span>|0⟩</span><div><i id="b0"></i></div><span id="p0"></span></div><div class="bar"><span>|1⟩</span><div><i id="b1"></i></div><span id="p1"></span></div></div>
+<button class="btn sm" id="meas">📏 Виміряти 1000 разів</button><div class="mono" id="mres"></div></div>
+<div class="lab"><h3>2. Заплутані кубіти (стан Белла)</h3><p>Два заплутані кубіти дають лише результати 00 або 11. Вимірювання ніколи не дає 01 чи 10.</p><button class="btn sm" id="bell">🔗 Виміряти 1000 разів</button><div class="bars" id="bellbars"></div></div>
+<div class="lab ctl"><h3>3. Скільки пам’яті потрібно для n кубітів</h3><p>Стан n кубітів містить 2ⁿ комплексних амплітуд (приблизно по 16 байтів кожна).</p><label for="nq">Кількість кубітів: <b id="nqv">30</b></label><input type="range" id="nq" min="1" max="60" value="30"><div class="res"><div><b id="rs">—</b><small>амплітуд</small></div><div><b id="rm">—</b><small>пам’яті для моделювання</small></div></div></div>
+<div class="lab ctl"><h3>4. Гровер проти класичного пошуку</h3><p>Скільки перевірок потрібно, щоб знайти один елемент серед N у невпорядкованому списку.</p><label for="gn">Розмір списку: <b id="gnv">1 000 000</b></label><input type="range" id="gn" min="2" max="12" value="6"><div class="res"><div><b id="gc">—</b><small>класично (у середньому N/2)</small></div><div><b id="gq">—</b><small>Гровер (≈ π/4·√N)</small></div></div></div></section>`;
+html+=`<section class="view" data-view="code"><h2>💻 Як виглядає квантова програма</h2><p class="lead">Квантові схеми пишуть звичайними мовами програмування. Найпоширеніший інструмент: Python-бібліотека Qiskit від IBM.</p>
+<pre id="src"><span class="kw">from</span> qiskit <span class="kw">import</span> QuantumCircuit
+
+qc = QuantumCircuit(2, 2)   <span class="cm"># 2 кубіти, 2 класичні біти</span>
+qc.h(0)                     <span class="cm"># суперпозиція на першому кубіті</span>
+qc.cx(0, 1)                 <span class="cm"># CNOT: заплутуємо кубіти</span>
+qc.measure([0, 1], [0, 1])  <span class="cm"># вимірюємо обидва</span></pre><button class="btn sm" id="cp">📋 Копіювати код</button>
+<p class="lead" style="margin-top:14px">Після запуску приблизно половина результатів буде «00», а половина «11». Це той самий стан Белла, що й у лабораторії.</p>
+<h3 class="sub">Інструменти й платформи</h3><div class="cards"><div class="info reveal"><h3>Qiskit</h3><p>Відкрита бібліотека IBM для Python. Дозволяє будувати схеми та запускати їх на симуляторах або реальних процесорах.</p></div><div class="info reveal"><h3>Cirq</h3><p>Бібліотека Google для створення й симуляції квантових схем на Python.</p></div><div class="info reveal"><h3>Q#</h3><p>Мова програмування квантових алгоритмів від Microsoft.</p></div><div class="info reveal"><h3>Хмарний доступ</h3><p>Виробники надають доступ до квантових процесорів через хмару, тож експериментувати можна з ноутбука.</p></div></div>
+<h3 class="sub">Типовий порядок роботи</h3><div class="tl reveal"><div><b>1</b><span>Створити схему з потрібною кількістю кубітів.</span></div><div><b>2</b><span>Додати вентилі: H, X, CNOT та інші.</span></div><div><b>3</b><span>Додати вимірювання.</span></div><div><b>4</b><span>Запустити багато разів і проаналізувати розподіл результатів.</span></div></div></section>`;
+html+=`<section class='view' data-view='gloss'><h2>📖 Словник термінів</h2><p class='lead'>Короткі пояснення ключових понять. Скористайтеся пошуком.</p><input type='search' id='gs' class='srch' placeholder='Пошук терміна…' aria-label='Пошук терміна'><div class='cards' id='gl'></div></section><section class='view' data-view='quiz'><h2>❓ Перевірте себе</h2><p class='lead'>Вісім запитань за матеріалами сайту.</p><div class='lab' id='qz'></div></section>`;
+main.innerHTML=html;
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+function observe(v){v.querySelectorAll('.reveal:not(.in)').forEach((el,i)=>{el.style.transitionDelay=(i%4*80)+'ms';io.observe(el)})}
+function count(v){v.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n,t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1300);el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)})}
+let cur=null;const valid=n=>n==='home'||n==='lab'||n==='code'||n==='gloss'||n==='quiz'||S[n];
+function show(n){main.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.dataset.view===n));
+nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.v===n));
+const v=main.querySelector('.view.show');observe(v);if(n==='home')count(v);cur=n;window.scrollTo(0,0)}
+function route(){let n=location.hash.slice(1);if(!valid(n))n='home';
+if(cur===null){show(n);return}
+if(n===cur)return;
+$('cIcon').textContent=ICON[n]||'⚛️';
+curtain.classList.add('on');
+setTimeout(()=>{show(n);curtain.classList.add('out');setTimeout(()=>curtain.classList.remove('on','out'),400)},420)}
+addEventListener('hashchange',route);
+
+// single-qubit simulator: amplitudes [re,im]
+let A=[[1,0],[0,0]],seq=[];const R=Math.SQRT1_2;
+const add=(x,y)=>[x[0]+y[0],x[1]+y[1]],sub=(x,y)=>[x[0]-y[0],x[1]-y[1]],sc=(x,k)=>[x[0]*k,x[1]*k];
+function gate(g){const[a,b]=A;
+ if(g==='H')A=[sc(add(a,b),R),sc(sub(a,b),R)];
+ else if(g==='X')A=[b,a];
+ else if(g==='Z')A=[a,sc(b,-1)];
+ else if(g==='S')A=[a,[-b[1],b[0]]];
+ seq.push(g)}
+const P=()=>{const p0=A[0][0]**2+A[0][1]**2;return[p0,1-p0]};
+function render(){const[p0,p1]=P();$('b0').style.width=(p0*100)+'%';$('b1').style.width=(p1*100)+'%';
+$('p0').textContent=(p0*100).toFixed(1)+'%';$('p1').textContent=(p1*100).toFixed(1)+'%';
+$('circ').textContent='Схема: |0⟩ → '+(seq.length?seq.join(' → '):'(порожньо)')}
+document.querySelectorAll('.chip[data-g]').forEach(b=>b.onclick=()=>{if(b.dataset.g==='R'){A=[[1,0],[0,0]];seq=[];$('mres').textContent=''}else gate(b.dataset.g);render()});
+$('meas').onclick=()=>{const p0=P()[0];let z=0;for(let i=0;i<1000;i++)if(Math.random()<p0)z++;$('mres').textContent='Результат: |0⟩ — '+z+', |1⟩ — '+(1000-z)};
+$('bell').onclick=()=>{let a=0;for(let i=0;i<1000;i++)if(Math.random()<.5)a++;const d=[['00',a],['01',0],['10',0],['11',1000-a]];
+$('bellbars').innerHTML=d.map(x=>`<div class="bar"><span>${x[0]}</span><div><i style="width:${x[1]/10}%"></i></div><span>${x[1]}</span></div>`).join('')};
+$('bell').click();
+function fmt(n){const u=['Б','КБ','МБ','ГБ','ТБ','ПБ','ЕБ','ЗБ'];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++}return (n<10?n.toFixed(1):Math.round(n))+' '+u[i]}
+function exp(){const n=+$('nq').value;$('nqv').textContent=n;const s=Math.pow(2,n);$('rs').textContent=s.toLocaleString('uk-UA',{maximumFractionDigits:0});$('rm').textContent=fmt(s*16)}
+$('nq').oninput=exp;exp();
+function gro(){const N=Math.pow(10,+$('gn').value);$('gnv').textContent=N.toLocaleString('uk-UA');$('gc').textContent=Math.round(N/2).toLocaleString('uk-UA');$('gq').textContent=Math.round(Math.PI/4*Math.sqrt(N)).toLocaleString('uk-UA')}
+$('gn').oninput=gro;gro();render();
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('src').textContent);$('cp').textContent='✓ Скопійовано'}catch(e){$('cp').textContent='Скопіюйте вручну'}setTimeout(()=>$('cp').textContent='📋 Копіювати код',1800)};
+
+const modal=$('modal');let lastBtn=null;
+function openM(k,j){const it=S[k].items[j];$('mIcon').textContent=it[0];$('mTitle').textContent=it[1];$('mText').textContent=it[2];$('mFact').textContent='💡 '+it[3];modal.classList.add('open');document.body.style.overflow='hidden';$('mClose').focus()}
+function closeM(){modal.classList.remove('open');document.body.style.overflow='';if(lastBtn)lastBtn.focus()}
+main.addEventListener('click',e=>{const b=e.target.closest('button.card');if(b){lastBtn=b;openM(b.dataset.k,+b.dataset.j)}});
+$('mClose').onclick=closeM;modal.addEventListener('click',e=>{if(e.target===modal)closeM()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeM()});
+const GL=[['Кубіт','Базова одиниця квантової інформації: двовимірний квантовий стан α|0⟩ + β|1⟩.'],['Амплітуда','Комплексне число, квадрат модуля якого дає імовірність результату вимірювання.'],['Суперпозиція','Стан, що є комбінацією базисних станів, наприклад |0⟩ і |1⟩.'],['Заплутаність','Кореляція між кубітами, за якої стан системи не можна описати як стани окремих кубітів.'],['Інтерференція','Додавання або гасіння амплітуд, що дозволяє алгоритму підсилити правильну відповідь.'],['Декогеренція','Втрата квантових властивостей кубіта через взаємодію з довкіллям.'],['Квантовий вентиль','Операція над кубітами, що змінює їхній стан; аналог логічного елемента.'],['Квантова схема','Послідовність вентилів і вимірювань, що задає квантову програму.'],['Шот (shot)','Один запуск схеми з вимірюванням; для статистики схему запускають сотні чи тисячі разів.'],['Фаза','Параметр амплітуди, що напряму не впливає на імовірності, але визначає інтерференцію.'],['Нотація Дірака','Запис квантових станів у вигляді |ψ⟩ (кет) та ⟨ψ| (бра).'],['Стан Белла','Максимально заплутаний стан двох кубітів, наприклад (|00⟩ + |11⟩)/√2.'],['Оракул','«Чорна скринька» в квантових алгоритмах, що реалізує задану функцію.'],['Фізичний кубіт','Реальний кубіт у пристрої, схильний до помилок.'],['Логічний кубіт','Надійний кубіт, закодований у багатьох фізичних кубітах за допомогою коду корекції помилок.'],['NISQ','Шумні квантові пристрої проміжного масштабу: наявні процесори без повної корекції помилок.'],['Квантова перевага','Випадок, коли квантовий пристрій розв’язує задачу значно швидше за кращі класичні методи.'],['BQP','Клас задач, які квантовий комп’ютер розв’язує за поліноміальний час з малою ймовірністю помилки.'],['QKD','Квантовий розподіл ключів: передавання криптографічного ключа за допомогою квантових станів.'],['PQC','Постквантова криптографія: алгоритми, стійкі до атак квантових комп’ютерів.'],['QFT','Квантове перетворення Фур’є: квантовий аналог перетворення Фур’є, ключовий для алгоритму Шора.']];
+function rg(f){const q=(f||'').toLowerCase();$('gl').innerHTML=GL.filter(t=>(t[0]+' '+t[1]).toLowerCase().includes(q)).map(t=>`<div class='info'><h3>${t[0]}</h3><p>${t[1]}</p></div>`).join('')||'<p class="lead">Нічого не знайдено.</p>'}
+$('gs').oninput=e=>rg(e.target.value);rg();
+const QZ=[['Скільки амплітуд описують стан системи з n кубітів?',['n','2n','2ⁿ','n²'],2,'Кожен додатковий кубіт подвоює кількість амплітуд, тому їх 2ⁿ.'],['Який алгоритм загрожує шифруванню RSA?',['Гровера','Шора','Дойча — Йожі','VQE'],1,'Алгоритм Шора ефективно розкладає числа на множники.'],['Яке прискорення дає алгоритм Гровера?',['Експоненційне','Квадратичне','Жодного','Лінійне'],1,'Пошук виконується приблизно за √N кроків замість N.'],['Що відбувається з кубітом у суперпозиції після вимірювання?',['Він копіюється','Він стає заплутаним','Він переходить у 0 або 1','Він не змінюється'],2,'Вимірювання руйнує суперпозицію, і результатом є 0 або 1.'],['Що означає абревіатура NISQ?',['Шумні квантові пристрої проміжного масштабу','Нова інтегрована система квантів','Нейронна квантова система','Немає такого терміна'],0,'Термін запровадив Джон Прескілл для сучасних шумних пристроїв.'],['Яка пара операцій створює стан Белла?',['X та Z','H і CNOT','S і T','Лише вимірювання'],1,'Вентиль Адамара на першому кубіті та CNOT між кубітами дають заплутаний стан.'],['Чи передає заплутаність повідомлення швидше за світло?',['Так','Ні','Лише на малих відстанях','Лише для фотонів'],1,'Результати випадкові, а для порівняння потрібен звичайний канал зв’язку.'],['Які стандарти постквантової криптографії NIST опублікував 2024 року?',['FIPS 140-3','FIPS 203, 204 і 205','AES-256 і SHA-3','RSA-4096'],1,'Це ML-KEM, ML-DSA та SLH-DSA.']];
+let qi=0,qs=0;
+function rq(){const box=$('qz');if(qi>=QZ.length){box.innerHTML=`<h3>Результат: ${qs} із ${QZ.length}</h3><p class='lead'>${qs>=7?'Чудово! Ви добре засвоїли тему.':qs>=4?'Непогано, але варто повторити розділи «Основи» та «Алгоритми».':'Перегляньте розділи сайту й спробуйте ще раз.'}</p><button class='btn sm' id='rs2'>↺ Пройти ще раз</button>`;$('rs2').onclick=()=>{qi=0;qs=0;rq()};return}
+const [q,o,c,e]=QZ[qi];box.innerHTML=`<p class='mono'>Запитання ${qi+1} з ${QZ.length}</p><h3>${q}</h3><div class='opts'>${o.map((t,i)=>`<button class='opt' data-i='${i}'>${t}</button>`).join('')}</div><div id='qe'></div>`;
+box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===c)x.classList.add('ok')});if(i===c)qs++;else b.classList.add('bad');$('qe').innerHTML=(i===c?'✅ Правильно. ':'❌ Неправильно. ')+e+'<br><button class="btn sm" id="nx" style="margin-top:10px">Далі →</button>';$('nx').onclick=()=>{qi++;rq()}})}
+rq();
+route();
+</script>
+</body>
+</html>
